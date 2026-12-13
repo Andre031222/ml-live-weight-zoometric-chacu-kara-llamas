@@ -1,0 +1,9 @@
+dataset,scheme,RMSE
+K'ara males,random,7.6824261753670235
+K'ara males,grouped,7.894265902884946
+K'ara females,random,7.649713812468256
+K'ara females,grouped,7.93326197474413
+Ch'acu males,random,6.881043093098588
+Ch'acu males,grouped,7.201303948794389
+Ch'acu females,random,6.0693259528366506
+Ch'acu females,grouped,6.269821338502875

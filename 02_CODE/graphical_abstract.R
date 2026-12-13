@@ -1,12 +1,12 @@
 # Graphical abstract (sin IA): foto real del CIP La Raya + resultados de la validación anidada.
-# Ejecutar desde la raíz: Rscript 02_CODE/graphical_abstract.R -> 05_SUBMISSION_SAT/graphical_abstract.png (≥1328×531 px)
+# Ejecutar desde la raíz: Rscript 02_CODE/graphical_abstract.R -> 03_RESULTS/figures/graphical_abstract.png (≥1328×531 px)
 source("02_CODE/R/cargar.R")
 source("02_CODE/R/figuras_v2.R")
 source("02_CODE/R/figuras_v3.R")
 suppressPackageStartupMessages(library(readr))
 options(llamas.idioma = "en", OutDec = ".")
 
-anidado <- leer_anidado()
+anidado <- leer_anidado("03_RESULTS/nested_2026-12-11")
 foto <- leer_foto("llama_campo_lateral.png")
 tema_ga <- theme_void(base_family = "Helvetica") +
   theme(plot.title = element_markdown(size = 10.5, face = "bold", hjust = 0.5, margin = margin(b = 4)),
@@ -41,9 +41,9 @@ modelos <- ggplot(comp, aes(y = conjunto)) +
 
 mensajes <- tibble(
   y = c(4, 3, 2, 1),
-  cifra = c("0.9–3.1 kg", "38–64%", "26–31%", "×1.2–4.5"),
-  texto = c("best-model error<br>(KNN, SVM, AdaBoost,<br>ANN)", "lower error than<br>linear regression",
-            "lower error with<br>breed-specific models", "more error if the |r| ≥ 0.75<br>filter removes predictors")
+  cifra = c("0.9–3.1 kg", "2.0–4.8 kg", "36–64%", "×1.2–4.5"),
+  texto = c("best-model error across<br>ages, random folds", "best-model error with similar<br>animals kept together",
+            "lower error than<br>linear regression", "more error if the |r| ≥ 0.75<br>filter removes predictors")
 )
 resultados <- ggplot(mensajes) +
   geom_richtext(aes(x = 0, y = y, label = sprintf("<span style='color:#1f4e79'>**%s**</span>", cifra)), hjust = 0,
@@ -60,5 +60,5 @@ ga <- (campo | flecha | modelos | flecha | resultados) +
   plot_annotation(title = "Machine learning prediction of live weight from body measurements in K'ara and Ch'acu llamas",
                   theme = theme(plot.title = element_text(family = "Helvetica", face = "bold", size = 12, hjust = 0.5),
                                 plot.background = element_rect(fill = "white", colour = NA)))
-ggsave("05_SUBMISSION_SAT/graphical_abstract.png", ga, width = 20, height = 8, units = "cm", dpi = 300)
-ggsave("05_SUBMISSION_SAT/graphical_abstract.pdf", ga, width = 20, height = 8, units = "cm", device = cairo_pdf)
+ggsave("03_RESULTS/figures/graphical_abstract.png", ga, width = 20, height = 8, units = "cm", dpi = 300)
+ggsave("03_RESULTS/figures/graphical_abstract.pdf", ga, width = 20, height = 8, units = "cm", device = cairo_pdf)

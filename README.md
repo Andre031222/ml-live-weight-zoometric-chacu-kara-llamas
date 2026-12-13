@@ -2,12 +2,12 @@
 
 **Seven machine learning algorithms and four statistical models, nested cross-validation, and a critical look at the correlation filter used in earlier livestock studies — 240 llamas (*Lama glama*) from the Peruvian Altiplano.**
 
-[![Status](https://img.shields.io/badge/Manuscript-under_review_(Smart_Agricultural_Technology)-F59E0B?style=flat-square)](#citation)
+[![Status](https://img.shields.io/badge/Manuscript-in_revision_(Smart_Agricultural_Technology)-F59E0B?style=flat-square)](#citation)
 [![Journal](https://img.shields.io/badge/Scopus-Q1-2E7D32?style=flat-square)](https://www.scimagojr.com/journalsearch.php?q=21101111783&tip=sid&clean=0)
 [![Code: MIT](https://img.shields.io/badge/Code-MIT-337AB7?style=flat-square)](LICENSE)
 [![Data: on request](https://img.shields.io/badge/Data-available_on_request-6b7280?style=flat-square)](#data--code-availability)
 [![R 4.6](https://img.shields.io/badge/R-4.6-276DC3?style=flat-square&logo=r&logoColor=white)](https://www.r-project.org/)
-[![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![Python 3.15](https://img.shields.io/badge/Python-3.15-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Validation](https://img.shields.io/badge/Validation-nested_CV_10×10-2E7D32?style=flat-square)](#methods-in-brief)
 
 <p align="center">
@@ -40,17 +40,28 @@ The study answers three questions:
 | Dataset | Best model | RMSE (kg) | MAE (kg) | MAPE (%) | R² | MLR RMSE | vs MLR |
 |---|---|:---:|:---:|:---:|:---:|:---:|:---:|
 | K'ara | KNN | **2.31** | 1.37 | 1.67 | 0.991 | 6.47 | −64% |
-| K'ara males | ANN | **2.54** | 2.06 | 2.45 | 0.993 | 4.31 | −41% |
-| K'ara females | AdaBoost | **0.93** | 0.60 | 0.73 | 0.996 | 2.59 | −64% |
+| K'ara males | ANN | **2.50** | 2.00 | 2.36 | 0.993 | 4.31 | −42% |
+| K'ara females | AdaBoost | **0.94** | 0.60 | 0.73 | 0.995 | 2.59 | −64% |
 | Ch'acu | SVM | **2.14** | 1.81 | 2.46 | 0.991 | 5.06 | −58% |
-| Ch'acu males | AdaBoost | **2.19** | 1.38 | 1.70 | 0.981 | 3.56 | −38% |
-| Ch'acu females | AdaBoost | **1.45** | 1.14 | 1.40 | 0.991 | 2.43 | −40% |
+| Ch'acu males | AdaBoost | **2.28** | 1.42 | 1.72 | 0.980 | 3.56 | −36% |
+| Ch'acu females | AdaBoost | **1.56** | 1.21 | 1.52 | 0.988 | 2.43 | −36% |
 | Pooled | SVM | **3.12** | 2.42 | 3.11 | 0.985 | 6.31 | −51% |
 
-- **No single algorithm was best**: KNN, SVM, AdaBoost and a regularised neural network led different datasets; KNN was statistically equivalent to the best model in all seven (corrected resampled *t*-test).
+**How the lowest error depends on the validation design**
+
+| Validation design | Lowest RMSE by dataset (kg) |
+|---|:---:|
+| Random folds (10 × 10) | 0.94–3.12 |
+| Similar animals kept in the same fold (1 cm tolerance) | 1.47–3.55 |
+| Similar animals kept in the same fold (2 cm tolerance) | 2.00–4.80 |
+| A whole age class held out | 4.23–13.28 |
+
+- **Random folds are optimistic**: many animals of the same breed, sex and age are alike. When similar animals are kept together, the best model still has 28–54% lower error than linear regression.
+- **No single algorithm was best**: KNN, SVM, AdaBoost and a regularised neural network led different datasets; KNN did not differ significantly from the best model in any of the seven (corrected resampled *t*-test). With an age class missing from training, the neural network, the elastic net and the allometric model were safer.
+- **Within age classes**, the RMSE of the best models was 0.3–6.9 kg (median 2.0 kg).
 - **The |r| ≥ 0.75 filter discarded the most informative measurements**: it kept only two or three predictors and raised the error 1.2 to 4.5 times compared with using all twelve.
 - **Breed-specific models had 26–31% lower error** than the pooled model.
-- Predictions were unbiased and well calibrated (Bland–Altman bias −0.25 to 0.11 kg; calibration slope 0.99–1.02), but **errors within an age class were larger** — the overall R² mainly reflects the 1–5-year age range.
+- **Six to eleven measurements** were needed to come within 5% of the lowest error.
 
 <p align="center">
   <img src="03_RESULTS/figures/Figure_5.png" width="62%" alt="Predictor selection strategies">
@@ -73,6 +84,8 @@ For producers with only a measuring tape — PEVI in kg, PETO (heart girth) in c
 | Ch'acu males | PEVI = 7.41 × 10⁻⁶ · PETO^3.432 | 6.94 | 7.0 |
 | Ch'acu females | PEVI = 3.83 × 10⁻⁵ · PETO^3.113 | 6.03 | 6.9 |
 
+With similar animals kept together, the error of these equations barely changes (6.3–7.9 kg). Elastic net equations that use the twelve measurements are in [`enet_equations.csv`](03_RESULTS/nested_2026-12-11/enet_equations.csv). All equations come from one herd and need validation elsewhere before field use.
+
 ---
 
 ## Methods in brief
@@ -85,6 +98,7 @@ For producers with only a measuring tape — PEVI in kg, PETO (heart girth) in c
 | Predictor selection | A: \|r\| ≥ 0.75 filter + Boruta · B: response-guided \|r\| ≥ 0.95 filter + Boruta · C: all 12 measurements — all fitted inside training folds |
 | Models | MLR, allometric (log–log), elastic net, PLS, KNN, CART, random forest, XGBoost, SVM (RBF), ANN (one hidden layer, weight decay), AdaBoost |
 | Validation | Nested CV: outer 10-fold × 10 repeats stratified by breed × sex × age; inner 5-fold hyperparameter tuning |
+| Sensitivity | Similar animals grouped in the same fold; one age class held out; without record 139; outlier thresholds; number of measurements |
 | Comparison | Friedman test; Nadeau–Bengio corrected resampled *t*-test against the best model |
 | Agreement | Bland–Altman (bias, limits of agreement, proportional bias), calibration slope and intercept, within-age errors |
 | Importance | Permutation importance in the outer test folds |
@@ -101,17 +115,24 @@ ml-live-weight-zoometric-chacu-kara-llamas/
 │   ├── R/                        # Modules: loading, quality control, ANOVA, models, figures, map
 │   ├── analisis.R                # Descriptive statistics, ANOVA, slope-homogeneity tests
 │   ├── ecuaciones_campo.R        # Field equations (heart girth) with 10×10 CV
-│   ├── figuras_v3.R              # Manuscript figures 2–10
+│   ├── figuras_v3.R              # Manuscript figures 2 and 3
+│   ├── figuras_r1.R              # Manuscript figures 5–12
 │   ├── figuras_articulo.R        # Figure 1 (study area) and Figure 4 (correlations)
 │   ├── graphical_abstract.R      # Graphical abstract
 │   └── python_nested/            # Nested cross-validation (scikit-learn, XGBoost)
-│       ├── nested.py             # Outer/inner CV for strategies A, B and C
-│       ├── summarize.py          # Equivalence tests, Bland–Altman, within-age errors
+│       ├── run_r1.sh             # Runs every analysis in order
+│       ├── nested.py             # Outer/inner CV, strategies A–C and sensitivity designs
+│       ├── summarize.py          # Model comparison, Bland–Altman, within-age errors
 │       ├── importance.py         # Permutation importance
-│       ├── export_csv.py         # Exports fold results for the R figures
+│       ├── curve.py              # Error against number of measurements
+│       ├── field_enet.py         # Elastic net equations with the twelve measurements
+│       ├── field_girth.py        # Heart-girth equations with similar animals grouped
+│       ├── export_r1.py          # Exports results for the R figures
+│       ├── build_tex.py          # Manuscript tables
+│       ├── build_supp.py         # Supplementary tables
 │       └── fotos_campo.py        # Blurs staff faces in the field photographs
 └── 03_RESULTS/
-    ├── nested_2026-10-20/        # Aggregated metrics per dataset and model (no animal-level data)
+    ├── nested_2026-12-11/        # Aggregated metrics per dataset and model (no animal-level data)
     ├── ecuaciones_campo.csv      # Field equation coefficients and CV error
     └── figures/                  # Manuscript figures and graphical abstract
 ```
@@ -125,19 +146,17 @@ ml-live-weight-zoometric-chacu-kara-llamas/
 With access to the data file (see [Data & Code Availability](#data--code-availability)), place it in `01_DATA/` with its original name and run from the repository root:
 
 ```bash
-# 1. Nested cross-validation (Python 3.13)
+# 1. Nested cross-validation (Python 3.15)
 cd 02_CODE/python_nested
 python -m venv venv && venv/bin/pip install -r requirements.txt
-venv/bin/python nested.py C 10 MLR,Allometric,ENet,PLS,KNN,CART,RF,XGBoost,SVM,ANN,AdaBoost   # ~40 min, 6 cores
-venv/bin/python nested.py A 3 MLR,Allometric,ENet,PLS,KNN,CART,RF,XGBoost,SVM,ANN,AdaBoost
-venv/bin/python nested.py B 3 MLR,Allometric,ENet,PLS,KNN,CART,RF,XGBoost,SVM,ANN,AdaBoost
-venv/bin/python summarize.py && venv/bin/python importance.py && venv/bin/python export_csv.py
+./run_r1.sh
 cd ../..
 
 # 2. Descriptive analysis, field equations and figures (R 4.6)
 Rscript 02_CODE/analisis.R
 Rscript 02_CODE/ecuaciones_campo.R
 Rscript 02_CODE/figuras_v3.R
+Rscript 02_CODE/figuras_r1.R
 Rscript 02_CODE/graphical_abstract.R
 ```
 
@@ -173,7 +192,7 @@ Universidad Nacional del Altiplano de Puno (UNA-Puno), Peru.
 
 ## Citation
 
-The article was submitted to *Smart Agricultural Technology* (Elsevier) on 24 October 2026 and is under review. Until it is published, please cite this repository:
+The article was submitted to *Smart Agricultural Technology* (Elsevier) on 24 October 2026 and is in revision. Until it is published, please cite this repository:
 
 ```bibtex
 @software{IbanezQuispe2026LlamaWeight,

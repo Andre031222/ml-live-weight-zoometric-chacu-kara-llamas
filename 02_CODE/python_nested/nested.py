@@ -5,7 +5,7 @@ Outlier screening (robust MAD z on cell-centred residuals, |z|>8 -> training cel
 outer-training data only and applied to the outer-test fold with training statistics."""
 import sys, json, warnings, numpy as np, pandas as pd
 from joblib import Parallel, delayed
-from sklearn.model_selection import StratifiedKFold, KFold, GridSearchCV
+from sklearn.model_selection import StratifiedKFold, StratifiedGroupKFold, KFold, GridSearchCV
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import MinMaxScaler, FunctionTransformer
 from sklearn.compose import TransformedTargetRegressor
@@ -18,10 +18,25 @@ from sklearn.svm import SVR
 from sklearn.neural_network import MLPRegressor
 from xgboost import XGBRegressor
 from sklearn.preprocessing import StandardScaler
+from sklearn.base import BaseEstimator, RegressorMixin
 warnings.filterwarnings("ignore")
 import os
 DATA = os.environ.get("LLAMAS_XLSX", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "01_DATA", "BASE DATOS LLAMAS_CHACU_KARA_1_a_5_year_VRI_2026.xlsx"))
+THR = float(os.environ.get("LLAMAS_THR", "8"))
+DROP = [int(x) for x in os.environ.get("LLAMAS_DROP", "").split(",") if x]
+OUTER = os.environ.get("LLAMAS_OUTER", "cv")
+ONLY = [x for x in os.environ.get("LLAMAS_DATASETS", "").split("|") if x]
+TAG = os.environ.get("LLAMAS_TAG", "")
+GROUP = float(os.environ.get("LLAMAS_GROUP", "-1"))
+JOBS = int(os.environ.get("LLAMAS_JOBS", "6"))
 Z = ["ALCRU","ALGRU","PETO","PEAB","LARDO","LACU","PROF","AMPLI","ALAB","LAGRU","ANGRU","PECAN"]
+
+def similar_groups(d, tol):
+    if tol < 0: return np.arange(len(d))
+    from scipy.sparse.csgraph import connected_components
+    x = d[Z].to_numpy(float); cell = pd.factorize(d.CELL)[0]
+    near = (np.abs(x[:, None] - x[None]).max(2) <= tol + 1e-9) & (cell[:, None] == cell[None])
+    return connected_components(near)[1]
 
 def load():
     d = pd.read_excel(DATA, sheet_name="viq_todo", header=None, skiprows=18, nrows=241, usecols="A:Q")
@@ -30,13 +45,15 @@ def load():
     for c in Z + ["PEVI"]: d[c] = d[c].astype(float)
     d["VARIE"] = d.VARIE.map({"KARA": "K'ara", "CHACU": "Ch'acu"}); d["SEXO"] = d.SEXO.map({"MACHO": "Male", "HEMBRA": "Female"})
     d["EDAD"] = d.EDAD.astype(int); d["CELL"] = d.VARIE + "_" + d.SEXO + "_" + d.EDAD.astype(str)
+    d["GRP"] = similar_groups(d, GROUP)
+    if DROP: d = d[~d.NRO.astype(int).isin(DROP)].reset_index(drop=True)
     return d
 
 DATASETS = {"K'ara": ("K'ara", None), "K'ara males": ("K'ara", "Male"), "K'ara females": ("K'ara", "Female"),
             "Ch'acu": ("Ch'acu", None), "Ch'acu males": ("Ch'acu", "Male"), "Ch'acu females": ("Ch'acu", "Female"),
             "Pooled": (None, None)}
 
-def clean(train, test, thr=8.0, ref=None):
+def clean(train, test, thr=THR, ref=None):
     """Original rule (calidad.R) fitted on training rows only: residual from the breed x sex x age cell mean,
     robust z = (res - median(res)) / MAD(res); |z| > thr -> training cell median. Applied to predictors of
     train and test with training statistics (the response of test animals is never altered)."""
@@ -82,6 +99,15 @@ def boruta(X, y, seed, n_iter=50):
     if len(sel) < 2: sel = [cols[i] for i in np.argsort(-hits)[:2]]
     return sel
 
+class SmearedAllometric(RegressorMixin, BaseEstimator):
+    def fit(self, X, y):
+        lx, ly = np.log(np.asarray(X, dtype=float)), np.log(np.asarray(y, dtype=float))
+        self.lm_ = LinearRegression().fit(lx, ly)
+        self.smear_ = float(np.mean(np.exp(ly - self.lm_.predict(lx))))
+        return self
+    def predict(self, X):
+        return np.exp(self.lm_.predict(np.log(np.asarray(X, dtype=float)))) * self.smear_
+
 def tt(est):  # standardise target (nnet linout / SVR epsilon on comparable scale)
     return TransformedTargetRegressor(regressor=est, transformer=StandardScaler())
 
@@ -89,7 +115,7 @@ def models(p, seed):
     mm = MinMaxScaler()
     return {
         "MLR": (make_pipeline(MinMaxScaler(), LinearRegression()), {}),
-        "Allometric": (TransformedTargetRegressor(regressor=make_pipeline(FunctionTransformer(np.log), LinearRegression()), func=np.log, inverse_func=np.exp), {}),
+        "Allometric": (SmearedAllometric(), {}),
         "ENet": (make_pipeline(MinMaxScaler(), tt(ElasticNet(max_iter=20000))), {"transformedtargetregressor__regressor__l1_ratio": [0.1, 0.5, 0.9, 1.0], "transformedtargetregressor__regressor__alpha": list(np.logspace(-4, 0, 8))}),
         "PLS": (make_pipeline(MinMaxScaler(), PLSRegression(scale=False)), {"plsregression__n_components": list(range(1, p + 1))}),
         "KNN": (make_pipeline(MinMaxScaler(), KNeighborsRegressor()), {"kneighborsregressor__n_neighbors": [3, 5, 7, 9, 11, 13, 15]}),
@@ -119,6 +145,7 @@ def one_fold(dname, strat, rep, k, tr_idx, te_idx, data, model_names):
     out = []; inner = StratifiedKFold(5, shuffle=True, random_state=seed)
     groups = tr.CELL.values
     inner_splits = list(KFold(5, shuffle=True, random_state=seed).split(Xtr)) if len(set(groups)) * 5 > len(groups) else list(inner.split(Xtr, groups))
+    if GROUP >= 0: inner_splits = list(StratifiedGroupKFold(5, shuffle=True, random_state=seed).split(Xtr, pd.factorize(groups)[0], tr.GRP.values))
     for m, (est, grid) in models(len(vars_), seed).items():
         if m not in model_names: continue
         if grid:
@@ -135,11 +162,18 @@ if __name__ == "__main__":
     strat, reps = sys.argv[1], int(sys.argv[2]); model_names = sys.argv[3].split(",")
     d = load(); jobs = []
     for dn, (b, s) in DATASETS.items():
+        if ONLY and dn not in ONLY: continue
         sub = d[d.VARIE == b] if b else d; sub = sub[sub.SEXO == s] if s else sub; sub = sub.reset_index(drop=True)
+        if OUTER == "age":
+            for k, a in enumerate(sorted(sub.EDAD.unique())):
+                jobs.append((dn, strat, 0, k, np.where(sub.EDAD != a)[0], np.where(sub.EDAD == a)[0], sub, model_names))
+            continue
         for r in range(reps):
-            for k, (a, t) in enumerate(StratifiedKFold(10, shuffle=True, random_state=2026 + r).split(sub, sub.CELL)):
+            if GROUP >= 0: splits = StratifiedGroupKFold(10, shuffle=True, random_state=2026 + r).split(sub, pd.factorize(sub.CELL)[0], sub.GRP)
+            else: splits = StratifiedKFold(10, shuffle=True, random_state=2026 + r).split(sub, sub.CELL)
+            for k, (a, t) in enumerate(splits):
                 jobs.append((dn, strat, r, k, a, t, sub, model_names))
-    res = Parallel(n_jobs=6, verbose=2)(delayed(one_fold)(*j) for j in jobs)
+    res = Parallel(n_jobs=JOBS, verbose=2)(delayed(one_fold)(*j) for j in jobs)
     rows = [x for o, _ in res for x in o]; logs = [l for _, lg in res for l in lg]
-    pd.to_pickle(dict(rows=rows, logs=logs), f"out/nested_{strat}.pkl")
+    os.makedirs("out", exist_ok=True); pd.to_pickle(dict(rows=rows, logs=logs), f"out/nested_{strat}{TAG}.pkl")
     print("done", len(rows))

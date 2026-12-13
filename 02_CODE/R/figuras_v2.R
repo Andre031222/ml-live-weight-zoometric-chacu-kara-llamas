@@ -1,4 +1,4 @@
-# Figuras 3 y 5-10 rediseñadas (21/10/2026) a partir de la validación anidada (03_RESULTS/nested_2026-10-20)
+# Figuras 3 y 5-10 rediseñadas (21/10/2026) a partir de la validación anidada (03_RESULTS/nested_2026-12-11)
 # Un solo sistema visual: Helvetica, paneles a/b, raza siempre azul/naranja, edad en escala secuencial.
 
 CONJUNTOS <- c("K'ara", "K'ara males", "K'ara females", "Ch'acu", "Ch'acu males", "Ch'acu females", "Pooled")
@@ -22,7 +22,7 @@ tema_v2 <- function(base = 8) {
     )
 }
 
-leer_anidado <- function(carpeta = "03_RESULTS/nested_2026-10-20") {
+leer_anidado <- function(carpeta = "03_RESULTS/nested_2026-12-11") {
   csv <- file.path(carpeta, "csv")
   list(
     resumen = read_csv(file.path(carpeta, "cv_summary_C.csv"), show_col_types = FALSE),

@@ -14,7 +14,7 @@ for d in DS:
 cv=r"""\begin{table}[!htbp]
 \centering
 \small
-\caption{Nested cross-validated RMSE (kg) with all twelve measurements: mean and, in parentheses, standard deviation over the 100 outer test folds (10-fold cross-validation repeated 10 times; hyperparameters tuned by inner 5-fold cross-validation). Bold values mark the best model and those statistically equivalent to it (corrected resampled t-test, $P \geq 0.05$). PLS, CART and RF are shown only in Fig.~\ref{fig:heatmap}.}
+\caption{Nested cross-validated RMSE (kg) with all twelve measurements: mean and, in parentheses, standard deviation over the 100 outer test folds (10-fold cross-validation repeated 10 times; hyperparameters tuned by inner 5-fold cross-validation). Bold values mark the best model and those not significantly different from it (corrected resampled t-test, $P \geq 0.05$). PLS, CART and RF are shown only in Fig.~\ref{fig:heatmap}.}
 \label{tab:cv}
 \footnotesize
 \setlength{\tabcolsep}{2pt}

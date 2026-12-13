@@ -1,5 +1,5 @@
 # Ejecutar desde la raíz del paper: Rscript 02_CODE/figuras_v2.R
-# Requiere los CSV de 02_CODE/python_nested/export_csv.py. Salida en 03_RESULTS/figures_v2 (numeradas por orden de aparición).
+# Requiere los CSV de 02_CODE/python_nested/export_r1.py. Salida en 03_RESULTS/figures_v2 (numeradas por orden de aparición).
 source("02_CODE/R/cargar.R")
 source("02_CODE/R/figuras_v2.R")
 suppressPackageStartupMessages(library(readr))

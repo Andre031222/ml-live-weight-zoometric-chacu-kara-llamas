@@ -140,7 +140,7 @@ figura6_v3 <- function(anidado) {
                      labels = c("best", "1.5×", "2×", "3×"), name = "RMSE relative\nto best") +
     scale_colour_manual(values = c("FALSE" = "grey10", "TRUE" = "white")) +
     labs(x = NULL, y = NULL, tag = "a", title = "Nested cross-validated RMSE (kg)",
-         subtitle = "Framed: best model · **bold**: statistically equivalent (P ≥ 0.05)") +
+         subtitle = "Framed: best model · **bold**: not significantly different from the best (P ≥ 0.05)") +
     tema_v3() +
     theme(axis.line = element_blank(), axis.ticks = element_blank(), strip.text = element_markdown(face = "bold", hjust = 0.5),
           axis.text.x = element_text(angle = 40, hjust = 1), panel.grid = element_blank(),
@@ -460,7 +460,7 @@ figura6_anotada <- function(anidado) {
     labs(y = "Fold RMSE\n÷ best",
          title = sprintf("<span style='color:%s'>**Machine learning**</span> outperforms <span style='color:%s'>**statistical**</span> models",
                          COLOR_FAMILIA[["Machine learning"]], "#7d8894"),
-         subtitle = "Top: 700 outer folds per model (median, 50% and 90% intervals); x/7 under each model: datasets where it was best or equivalent") +
+         subtitle = "Top: 700 outer folds per model (median, 50% and 90% intervals); x/7 under each model: datasets where it was best or not significantly different") +
     tema_v3() + sin_eje_x +
     theme(strip.text = element_markdown(face = "bold", hjust = 0.5), panel.grid.major.x = element_blank(),
           axis.title.y = element_text(size = 7))

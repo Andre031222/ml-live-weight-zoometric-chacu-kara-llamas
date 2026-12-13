@@ -5,8 +5,12 @@
 *.xls
 *.csv.gz
 *.pkl
-03_RESULTS/nested_2026-10-20/csv/
-03_RESULTS/nested_2026-10-20/outliers_infold.csv
+03_RESULTS/nested_*/csv/
+03_RESULTS/nested_*/outliers_infold.csv
+03_RESULTS/nested_*/curve_predictors.csv
+02_CODE/python_nested/out/
+02_CODE/python_nested/*.log
+*.tex
 03_RESULTS/resultados.rds
 # Environments and caches
 venv/
