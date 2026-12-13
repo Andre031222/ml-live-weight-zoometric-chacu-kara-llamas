@@ -20,7 +20,7 @@ for tag in ["A", "B", "C", "C_no139", "C_loao", "C_thr5", "C_thr6", "C_thr1e9", 
         o.to_csv(out / "oof_C_loao.csv", index=False)
 
 for f in ["cv_summary_C.csv", "per_age_errors.csv", "bland_altman_calibration.csv", "strategies.csv", "outliers_infold.csv",
-          "ann_hyperparams.csv", "permutation_importance.csv", "best_models.json", "curve_predictors.csv", "enet_equations.csv", "girth_grouped.csv"]:
+          "ann_hyperparams.csv", "permutation_importance.csv", "best_models.json", "curve_predictors.csv", "enet_equations.csv", "girth_grouped.csv", "shap_values.csv", "shap_summary.csv"]:
     if (pathlib.Path("out") / f).exists():
         shutil.copy(pathlib.Path("out") / f, base / f)
 print("ok", sorted(p.name for p in out.iterdir()))

@@ -14,6 +14,7 @@ for g in 1 2; do LLAMAS_TAG=_grp$g LLAMAS_GROUP=$g venv/bin/python nested.py C 3
 venv/bin/python summarize.py
 venv/bin/python importance.py
 venv/bin/python curve.py 3
+venv/bin/python shapley.py 200
 venv/bin/python field_enet.py
 venv/bin/python field_girth.py
 venv/bin/python export_r1.py

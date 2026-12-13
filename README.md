@@ -64,13 +64,18 @@ The study answers three questions:
 - **Six to eleven measurements** were needed to come within 5% of the lowest error.
 
 <p align="center">
-  <img src="03_RESULTS/figures/Figure_5.png" width="62%" alt="Predictor selection strategies">
-  <br><sub><b>Figure 5.</b> Error of the best model under the three predictor selection strategies: the correlation filter (A) raises the error in almost every dataset.</sub>
+  <img src="03_RESULTS/figures/Figure_4.png" width="88%" alt="Collinearity and predictor selection">
+  <br><sub><b>Figure 4.</b> Correlations among measurements (a) and error of the best model under each selection strategy (b).</sub>
 </p>
 
 <p align="center">
-  <img src="03_RESULTS/figures/Figure_6.png" width="88%" alt="Model comparison">
-  <br><sub><b>Figure 6.</b> Nested cross-validated RMSE of the eleven models. Statistical models cluster around twice the error of the best machine learning model.</sub>
+  <img src="03_RESULTS/figures/Figure_8.png" width="88%" alt="Validation designs">
+  <br><sub><b>Figure 8.</b> Error (a) and position of each model (b) under four validation designs.</sub>
+</p>
+
+<p align="center">
+  <img src="03_RESULTS/figures/Figure_9.png" width="88%" alt="SHAP values and number of measurements">
+  <br><sub><b>Figure 9.</b> SHAP values of the best breed-level models (a, b) and error against the number of measurements (c).</sub>
 </p>
 
 ### Field equations (heart girth only)
@@ -101,7 +106,7 @@ With similar animals kept together, the error of these equations barely changes 
 | Sensitivity | Similar animals grouped in the same fold; one age class held out; without record 139; outlier thresholds; number of measurements |
 | Comparison | Friedman test; Nadeau–Bengio corrected resampled *t*-test against the best model |
 | Agreement | Bland–Altman (bias, limits of agreement, proportional bias), calibration slope and intercept, within-age errors |
-| Importance | Permutation importance in the outer test folds |
+| Importance | Permutation importance and SHAP values in the outer test folds |
 
 ---
 
@@ -115,15 +120,16 @@ ml-live-weight-zoometric-chacu-kara-llamas/
 │   ├── R/                        # Modules: loading, quality control, ANOVA, models, figures, map
 │   ├── analisis.R                # Descriptive statistics, ANOVA, slope-homogeneity tests
 │   ├── ecuaciones_campo.R        # Field equations (heart girth) with 10×10 CV
-│   ├── figuras_v3.R              # Manuscript figures 2 and 3
-│   ├── figuras_r1.R              # Manuscript figures 5–12
-│   ├── figuras_articulo.R        # Figure 1 (study area) and Figure 4 (correlations)
+│   ├── figuras_final.R           # Manuscript figures 3–9, S1 and S2
+│   ├── figuras_articulo.R        # Figure 1 (study area)
 │   ├── graphical_abstract.R      # Graphical abstract
 │   └── python_nested/            # Nested cross-validation (scikit-learn, XGBoost)
 │       ├── run_r1.sh             # Runs every analysis in order
 │       ├── nested.py             # Outer/inner CV, strategies A–C and sensitivity designs
 │       ├── summarize.py          # Model comparison, Bland–Altman, within-age errors
 │       ├── importance.py         # Permutation importance
+│       ├── shapley.py            # SHAP values of the best models
+│       ├── figure_measurements.py # Figure 2, with faces blurred
 │       ├── curve.py              # Error against number of measurements
 │       ├── field_enet.py         # Elastic net equations with the twelve measurements
 │       ├── field_girth.py        # Heart-girth equations with similar animals grouped
@@ -155,8 +161,7 @@ cd ../..
 # 2. Descriptive analysis, field equations and figures (R 4.6)
 Rscript 02_CODE/analisis.R
 Rscript 02_CODE/ecuaciones_campo.R
-Rscript 02_CODE/figuras_v3.R
-Rscript 02_CODE/figuras_r1.R
+Rscript 02_CODE/figuras_final.R
 Rscript 02_CODE/graphical_abstract.R
 ```
 
