@@ -175,7 +175,7 @@ figura_medidas <- function(carpeta = "03_RESULTS/nested_2026-12-11") {
     scale_linetype_manual(values = setNames(trazo, CONJUNTOS), name = NULL) +
     scale_x_continuous(breaks = c(1, 3, 6, 9, 12)) +
     scale_y_log10(breaks = c(1, 1.5, 2, 3, 5), labels = c("1×", "1.5×", "2×", "3×", "5×")) +
-    labs(x = "Number of measurements", y = "RMSE relative to the lowest", tag = "c", title = "How many are needed") +
+    labs(x = "Number of measurements", y = "RMSE relative to the lowest", tag = "c") +
     tema_v3() +
     theme(legend.position = "inside", legend.position.inside = c(0.72, 0.76), legend.text = element_text(size = 6.5),
           legend.key.width = unit(7, "mm"), legend.key.height = unit(2.6, "mm"), legend.background = element_blank(), plot.title.position = "panel")

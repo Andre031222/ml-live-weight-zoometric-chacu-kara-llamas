@@ -26,7 +26,7 @@ def soften(name, oval, box):
 def side_view():
     im = Image.open(photos / "image7.png").convert("RGB")
     k = 1500 / im.width
-    return im.resize((1500, round(im.height * k)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(3, 60, 2)), k
+    return im.resize((1500, round(im.height * k)), Image.LANCZOS), k
 
 
 halo = [pe.Stroke(linewidth=3.4, foreground="white"), pe.Normal()]
