@@ -28,7 +28,7 @@ The study answers three questions:
 
 <p align="center">
   <img src="03_RESULTS/figures/Figure_2.png" width="70%" alt="Zoometric measurements">
-  <br><sub><b>Figure 2.</b> The twelve zoometric measurements, drawn on the outline of a llama from the study herd.</sub>
+  <br><sub><b>Figure 2.</b> The twelve zoometric measurements (llama illustration generated with AI; labels added by the authors).</sub>
 </p>
 
 ---
@@ -129,7 +129,8 @@ ml-live-weight-zoometric-chacu-kara-llamas/
 │       ├── summarize.py          # Model comparison, Bland–Altman, within-age errors
 │       ├── importance.py         # Permutation importance
 │       ├── shapley.py            # SHAP values of the best models
-│       ├── figure_measurements.py # Figure 2 (vector outline of a llama)
+│       ├── figure_illustration.py # Figure 2 (labels on the AI illustration)
+│       ├── figure_measurements.py # Figure 2, vector alternative
 │       ├── curve.py              # Error against number of measurements
 │       ├── field_enet.py         # Elastic net equations with the twelve measurements
 │       ├── field_girth.py        # Heart-girth equations with similar animals grouped
