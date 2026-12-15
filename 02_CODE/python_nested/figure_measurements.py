@@ -52,10 +52,24 @@ fig = plt.figure(figsize=(6.3, 5.6))
 grid = fig.add_gridspec(2, 1, height_ratios=[1, 0.27], hspace=0.02, left=0.01, right=0.99, top=0.99, bottom=0.01)
 ax = fig.add_subplot(grid[0])
 ax.set_xlim(335, 1480); ax.set_ylim(1250, 100); ax.set_aspect("equal"); ax.axis("off")
+fig.patch.set_facecolor("white")
 body = smooth(OUTLINE)
-ax.add_patch(Polygon(body, closed=True, fc="#efe3d3", ec="#5b4a3a", lw=1.1, joinstyle="round", zorder=1))
-ax.plot([392, 392], [228, 228], marker="o", ms=2.2, color="#5b4a3a", zorder=2)
 ground = lambda x: 1200 - (x - 725) * 60 / 360
+from matplotlib.patches import Ellipse as Shade
+from matplotlib.colors import LinearSegmentedColormap
+ax.add_patch(Shade((935, 1172), 640, 52, angle=-9.5, fc="#d9cfbf", ec="none", alpha=0.7, zorder=0))
+for x0, h0 in ((470, 60), (1290, 70), (1380, 45), (560, 40)):
+    for dx in (-14, -6, 0, 7, 15):
+        ax.plot([x0, x0 + dx * 1.6], [ground(x0) + 4, ground(x0) - h0 + abs(dx) * 1.8], color="#b7a98f", lw=0.8, zorder=0)
+patch = Polygon(body, closed=True, fc="none", ec="none", zorder=1)
+ax.add_patch(patch)
+shade = LinearSegmentedColormap.from_list("coat", ["#e6a46b", "#c96f33", "#a4532a"])
+gx, gy = np.meshgrid(np.linspace(0, 1, 300), np.linspace(0, 1, 300))
+coat = ax.imshow(0.65 * gy + 0.35 * gx, cmap=shade, extent=(360, 1250, 1210, 120), origin="upper", alpha=0.95, zorder=1, interpolation="bicubic")
+coat.set_clip_path(patch)
+ax.add_patch(Polygon(body, closed=True, fc="none", ec="#6b3518", lw=1.0, joinstyle="round", zorder=2))
+ax.plot([392], [228], marker="o", ms=2.4, color="#2b1a10", zorder=2)
+ax.plot([380, 420, 470, 525, 545], [236, 250, 262, 238, 212], color="#f4efe6", lw=1.6, zorder=2, solid_capstyle="round")
 H, L, D, C = (COLOR[g] for g in COLOR)
 ax.plot([560, 1400], [ground(560), ground(1400)], color="#8c8c8c", lw=0.9, ls=(0, (5, 3)), zorder=0)
 span(ax, (712, 556), (712, ground(712)), H); tag(ax, 600, 1120, "ALCRU", H, (712, 1120))
