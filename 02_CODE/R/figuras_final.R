@@ -1,45 +1,28 @@
 MEDIDAS <- c("ALCRU", "ALGRU", "ALAB", "LARDO", "LACU", "LAGRU", "PROF", "AMPLI", "ANGRU", "PETO", "PEAB", "PECAN")
 
 figura_crecimiento <- function(llamas) {
-  datos <- llamas |>
-    mutate(edad = as.numeric(as.character(EDAD)),
-           sexo = factor(ifelse(SEXO == "Macho", "Males", "Females"), levels = c("Males", "Females")))
-  medias <- datos |> group_by(sexo, VARIE, edad) |>
+  medias <- llamas |>
+    mutate(edad = as.numeric(as.character(EDAD)), sexo = ifelse(SEXO == "Macho", "males", "females")) |>
+    group_by(VARIE, sexo, edad) |>
     summarise(media = mean(PEVI), ee = sd(PEVI) / sqrt(n()), .groups = "drop") |>
-    mutate(lo = media - qt(0.975, 11) * ee, hi = media + qt(0.975, 11) * ee)
-  final <- filter(medias, edad == 5) |> mutate(media = media + ifelse(sexo == "Females", ifelse(VARIE == "K'ara", 2.5, -2.5), 0))
-  arriba <- ggplot(datos, aes(edad, PEVI, colour = VARIE, fill = VARIE)) +
-    ggbeeswarm::geom_quasirandom(size = 0.9, alpha = 0.45, width = 0.1, stroke = 0, dodge.width = 0.36) +
-    geom_ribbon(data = medias, aes(y = media, ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
-    geom_line(data = medias, aes(y = media), linewidth = 0.9) +
-    geom_point(data = medias, aes(y = media), shape = 21, colour = "white", size = 2.5, stroke = 0.6) +
-    geom_text(data = final, aes(y = media, label = VARIE), hjust = 0, nudge_x = 0.28, size = 2.8, fontface = "bold",
-              family = "Helvetica") +
-    facet_wrap(~sexo) +
+    mutate(lo = media - qt(0.975, 11) * ee, hi = media + qt(0.975, 11) * ee,
+           grupo = paste(VARIE, sexo), sexo = factor(sexo, levels = c("males", "females")))
+  final <- filter(medias, edad == 5) |>
+    mutate(y = media + c(`K'ara males` = 0, `Ch'acu males` = 0, `K'ara females` = 2.6, `Ch'acu females` = -2.6)[grupo])
+  ggplot(medias, aes(edad, media, colour = VARIE, group = grupo)) +
+    geom_ribbon(aes(ymin = lo, ymax = hi, fill = VARIE), alpha = 0.15, colour = NA) +
+    geom_line(aes(linetype = sexo), linewidth = 0.9) +
+    geom_point(aes(shape = sexo), size = 2.4, fill = "white", stroke = 0.9) +
+    geom_text(data = final, aes(x = 5.15, y = y, label = grupo), hjust = 0, size = 2.9, fontface = "bold", family = "Helvetica") +
     scale_colour_manual(values = COLORES_RAZA, guide = "none") +
     scale_fill_manual(values = COLORES_RAZA, guide = "none") +
-    scale_x_continuous(breaks = 1:5, limits = c(0.7, 5.95)) +
-    scale_y_continuous(breaks = seq(40, 140, 20)) +
-    labs(x = NULL, y = "Live weight (kg)", tag = "a") +
+    scale_linetype_manual(values = c(males = "solid", females = "22"), guide = "none") +
+    scale_shape_manual(values = c(males = 19, females = 21), guide = "none") +
+    scale_x_continuous(breaks = 1:5, limits = c(0.85, 6.3)) +
+    scale_y_continuous(breaks = seq(40, 130, 20)) +
+    labs(x = "Age (years)", y = "Live weight (kg)") +
     tema_v3() +
-    theme(panel.grid.major.x = element_blank(), axis.text.x = element_blank(), axis.ticks.x = element_blank(),
-          strip.text = element_markdown(face = "bold", size = 9))
-  dif <- datos |> group_by(sexo, edad) |>
-    summarise(prueba = list(t.test(PEVI[VARIE == "K'ara"], PEVI[VARIE == "Ch'acu"])), .groups = "drop") |>
-    mutate(d = map_dbl(prueba, \(p) unname(p$estimate[1] - p$estimate[2])), lo = map_dbl(prueba, \(p) p$conf.int[1]),
-           hi = map_dbl(prueba, \(p) p$conf.int[2]), distinto = lo > 0 | hi < 0)
-  abajo <- ggplot(dif, aes(edad, d)) +
-    geom_hline(yintercept = 0, colour = "grey45", linewidth = 0.35) +
-    geom_linerange(aes(ymin = lo, ymax = hi), colour = "grey35", linewidth = 0.6) +
-    geom_point(aes(fill = distinto), shape = 21, size = 2.3, colour = "grey25", stroke = 0.6) +
-    geom_text(aes(label = sprintf("%+.1f", d)), nudge_x = 0.14, nudge_y = 2.6, hjust = 0, size = 2.3, colour = "grey25", family = "Helvetica") +
-    facet_wrap(~sexo) +
-    scale_fill_manual(values = c("FALSE" = "white", "TRUE" = "grey25"), guide = "none") +
-    scale_x_continuous(breaks = 1:5, limits = c(0.7, 5.95)) +
-    labs(x = "Age (years)", y = "K'ara − Ch'acu (kg)", tag = "b") +
-    tema_v3() +
-    theme(panel.grid.major.x = element_blank(), strip.text = element_blank())
-  arriba / abajo + plot_layout(heights = c(2.3, 1))
+    theme(panel.grid.major.x = element_blank())
 }
 
 figura_seleccion <- function(llamas, anidado) {

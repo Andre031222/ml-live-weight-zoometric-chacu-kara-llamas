@@ -15,7 +15,7 @@ sin_titulos <- function(p) {
 }
 
 figuras <- list(
-  Figure_3 = list(\() figura_crecimiento(llamas), 17, 10.5),
+  Figure_3 = list(\() figura_crecimiento(llamas), 12, 8),
   Figure_4 = list(\() figura_seleccion(llamas, anidado), 19, 11),
   Figure_5 = list(\() sin_titulos(figura6_anotada(anidado)), 19, 13),
   Figure_6 = list(\() sin_titulos(figura7_v3(oof, anidado$resumen)), 19, 11),
