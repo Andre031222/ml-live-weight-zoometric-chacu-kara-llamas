@@ -27,8 +27,8 @@ The study answers three questions:
 3. **Which measurements carry the most information** in each group?
 
 <p align="center">
-  <img src="03_RESULTS/figures/Figure_2.png" width="88%" alt="Zoometric measurements">
-  <br><sub><b>Figure 2.</b> The twelve zoometric measurements on a llama of the study herd (a) and measurement in the field (b, c). Faces of the staff are blurred.</sub>
+  <img src="03_RESULTS/figures/Figure_2.png" width="70%" alt="Zoometric measurements">
+  <br><sub><b>Figure 2.</b> The twelve zoometric measurements, drawn on the outline of a llama from the study herd.</sub>
 </p>
 
 ---
@@ -129,7 +129,7 @@ ml-live-weight-zoometric-chacu-kara-llamas/
 │       ├── summarize.py          # Model comparison, Bland–Altman, within-age errors
 │       ├── importance.py         # Permutation importance
 │       ├── shapley.py            # SHAP values of the best models
-│       ├── figure_measurements.py # Figure 2, with faces blurred
+│       ├── figure_measurements.py # Figure 2 (vector outline of a llama)
 │       ├── curve.py              # Error against number of measurements
 │       ├── field_enet.py         # Elastic net equations with the twelve measurements
 │       ├── field_girth.py        # Heart-girth equations with similar animals grouped
